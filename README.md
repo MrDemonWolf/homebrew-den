@@ -1,132 +1,100 @@
 # Homebrew Den
 
-A [Homebrew](https://brew.sh) tap for CLI tools and macOS apps by [MrDemonWolf, Inc.](https://www.mrdemonwolf.com)
+Install [IconWolf](https://mrdemonwolf.github.io/homebrew-den/formulae/iconwolf/) or [WolfWave](https://mrdemonwolf.github.io/homebrew-den/casks/wolfwave/) on macOS with the MrDemonWolf [Homebrew](https://brew.sh/) tap.
 
-## Quick Start
+## Features
+
+- **IconWolf** generates app icons for Expo and React Native projects. The formula requires an Apple Silicon Mac. Homebrew installs Node.js as a dependency.
+- **WolfWave** shares what you’re playing in Apple Music with Twitch, Discord and stream overlays. The app requires macOS Tahoe or later.
+
+## Getting Started
+
+Add the tap once in Terminal.
 
 ```sh
 brew tap mrdemonwolf/den
-brew install <formula>          # CLI tools
-brew install --cask <name>      # macOS apps
 ```
 
-## Available Formulae
+For IconWolf, run the following from your project directory. Replace `app-icon.png` with your square PNG. IconWolf writes the icons to `assets/images/`.
+
+```sh
+brew install iconwolf
+iconwolf app-icon.png
+```
+
+For WolfWave, install the app and open it from Applications.
+
+```sh
+brew install --cask wolfwave
+```
+
+## Usage
+
+To update one package, run the line for the tool you installed.
+
+```sh
+brew upgrade iconwolf
+brew upgrade --cask wolfwave
+```
+
+Browse the [package catalog](https://mrdemonwolf.github.io/homebrew-den/) for release history and setup notes.
+
+### Formulae
 
 | Formula | Version | Stability | Description |
 | ------- | ------- | --------- | ----------- |
 | `iconwolf` | 0.4.0 | Alpha | Cross-platform app icon generator for Expo/React Native projects |
 
-## Available Casks
+### Casks
 
 | Cask | Description |
 | ---- | ----------- |
 | `wolfwave` | Menu bar app bridging Apple Music with Twitch, Discord, and stream overlays |
 
-## Documentation Site
+## Tech Stack
 
-Browse the full documentation at **[mrdemonwolf.github.io/homebrew-den](https://mrdemonwolf.github.io/homebrew-den/)**.
+Homebrew reads the Ruby formulae and casks. Astro and Tailwind CSS build the catalog from those same files. Vitest and jsdom check the generated pages.
 
-The site auto-rebuilds on every push to `main` and includes:
+## Development
 
-- Dark/light theme with system preference detection
-- Cmd+K / Ctrl+K search palette for quick package lookup
-- Per-formula and per-cask detail pages with install commands, metadata, caveats, and version history
-- Stability badges (Alpha, Beta, RC, Pre-release) based on semver and GitHub Releases
-
-The site is built with [Astro](https://astro.build) (static output, Tailwind CSS
-v4). To build locally:
+Use Node.js 22.23.4 or later and npm for the site. You can build and test it without installing either package.
 
 ```sh
-npm install                # Install dependencies (first time only)
-npm run dev                # Live dev server, or…
-npm run build              # Build the static site into _site/
-npm run preview            # Serve the built _site/ locally
-```
-
-The build needs **Node.js 22+** only. Useful environment knobs:
-
-- `OFFLINE=1` — skip all network calls and build with empty version history
-  (explicit local offline mode).
-- `STRICT_RELEASES=1` — fail the build if the GitHub API is unreachable (set
-  automatically when `CI=true`) so production never ships pages with version
-  history silently dropped.
-- `GITHUB_TOKEN` — authenticate the GitHub Releases API requests (version history).
-
-## Adding a New Formula
-
-Create a file at `Formula/<name>.rb` pointing at a pre-built release binary:
-
-```ruby
-class <Name> < Formula
-  desc "<Short description>"
-  homepage "https://github.com/<owner>/<repo>"
-  url "https://github.com/<owner>/<repo>/releases/download/v<version>/<name>-macos-arm64.tar.gz"
-  version "<version>"
-  sha256 "<sha256>"
-  license "MIT"
-
-  # Apple-Silicon macOS only: keep the url top-level (a nested on_macos/on_arm
-  # url is invalid on other platforms) and restrict installation via depends_on.
-  depends_on arch: :arm64
-  depends_on :macos
-
-  def install
-    bin.install "<name>"
-  end
-
-  test do
-    assert_match version.to_s, shell_output("#{bin}/<name> --version")
-  end
-end
-```
-
-Test the formula locally before pushing:
-
-```sh
-brew install --build-from-source Formula/<name>.rb
-```
-
-## Adding a New Cask
-
-Create a file at `Casks/<name>.rb` using this template:
-
-```ruby
-cask "<name>" do
-  version "<version>"
-  sha256 "<sha256>"
-
-  url "https://github.com/<owner>/<repo>/releases/download/v#{version}/<name>-#{version}.dmg"
-  name "<App Name>"
-  desc "<Short description>"
-  homepage "https://github.com/<owner>/<repo>"
-
-  app "<App Name>.app"
-end
-```
-
-Generate the SHA-256 checksum:
-
-```sh
-shasum -a 256 <name>-<version>.dmg
-```
-
-Test the cask locally before pushing:
-
-```sh
-brew install --cask Casks/<name>.rb
-```
-
-## Contributing
-
-### Running Tests
-
-Tests run automatically on every push and PR via CI. To run locally:
-
-```sh
-npm install
+npm ci
 npm test
+OFFLINE=1 npm run build
+node scripts/verify-site.mjs _site
+npm run preview
 ```
+
+For live editing, run `npm run dev` and open the local URL under `/homebrew-den/`. Offline builds omit release history. To check it, run `STRICT_RELEASES=1 npm run build` with network access.
+
+### Add or update a package
+
+1. Use the existing file in `Formula/` for a CLI or `Casks/` for a macOS app as a template. Match the filename to the Homebrew token.
+2. Download the release archive or DMG. Run `shasum -a 256` on that file and record the digest, release URL, version and platform requirements in the Ruby file.
+3. Update the matching table above. Run `npm test` and `node scripts/verify-checksums.mjs`. The checksum check downloads each release asset.
+4. Open a pull request with the upstream release link and any installation checks you ran. CI validates the tap on macOS before deploying the site from `main`.
+
+## Project Structure
+
+- [Formula](Formula/) and [Casks](Casks/) contain the Homebrew packages.
+- [src](src/) builds the catalog and package pages.
+- [scripts](scripts/) checks release versions, downloads and site output.
+- [tests](tests/) covers package metadata, README tables and generated HTML.
+
+See the [roadmap](ROADMAP.md) for small contributions.
 
 ## License
 
-[MIT](LICENSE) &mdash; &copy; 2026 [MrDemonWolf, Inc.](https://www.mrdemonwolf.com)
+[![GitHub license](https://img.shields.io/github/license/MrDemonWolf/homebrew-den.svg?style=for-the-badge&logo=github)](LICENSE)
+
+The [MIT license](LICENSE) covers this repository. Each distributed tool has its own license terms.
+
+## Contact
+
+[Report a tap issue](https://github.com/MrDemonWolf/homebrew-den/issues) or [join my Discord server](https://mrdwolf.net/discord).
+
+---
+
+Made with love by [MrDemonWolf, Inc.](https://www.mrdemonwolf.com)

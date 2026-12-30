@@ -1,10 +1,6 @@
-// Client behavior for the tap site. Ported from the old site/shared.js; bundled
-// by Astro. Progressive enhancement only — every page is server-rendered and
-// works with JS disabled. The dead detectStability copy was dropped (stability
-// is computed at build time in src/lib/stability.mjs).
-
 // --- SVG icons ---
 const copyIcon = '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+
 const checkIcon = '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
 
 // --- HTML escaping (defense-in-depth for any interpolated value) ---
@@ -30,15 +26,21 @@ function safeUrl(value) {
   // the scheme test below and still execute. Mirrors src/lib/serialize.mjs.
   var raw = String(value == null ? '' : value);
   var url = '';
+
   for (var i = 0; i < raw.length; i++) {
     var c = raw.charCodeAt(i);
+
     if (c > 0x1f && c !== 0x7f) url += raw.charAt(i);
   }
+
   url = url.trim();
-  if (/^\/\//.test(url)) return '#';
-  if (/^[a-z][a-z0-9+.\-]*:/i.test(url)) {
+
+  if (url.startsWith("//")) return '#';
+
+  if (/^[a-z][a-z0-9+.-]*:/i.test(url)) {
     return /^(https?:|mailto:)/i.test(url) ? url : '#';
   }
+
   return url;
 }
 
@@ -57,11 +59,13 @@ function writeClipboard(text, onOk) {
       ta.select();
       var ok = document.execCommand('copy');
       document.body.removeChild(ta);
+
       if (ok && onOk) onOk();
-    } catch (err) {
+    } catch {
       /* clipboard unavailable — nothing more we can do */
     }
   }
+
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(function() { if (onOk) onOk(); }, legacyCopy);
   } else {
@@ -71,6 +75,7 @@ function writeClipboard(text, onOk) {
 
 function copyText(elementId, btn) {
   var el = document.getElementById(elementId);
+
   if (!el) return;
   writeClipboard(el.textContent, function() { showCopied(btn); });
 }
@@ -99,6 +104,7 @@ function showCopiedSmall(btn) {
 function initCopyButtons() {
   document.addEventListener('click', function(e) {
     var btn = e.target.closest && e.target.closest('.copy-sm');
+
     if (!btn) return;
     var text = btn.getAttribute('data-copy') || '';
     writeClipboard(text, function() { showCopiedSmall(btn); });
@@ -109,10 +115,11 @@ function initCopyButtons() {
 // localStorage throws in private-mode / disabled-storage contexts; degrade to
 // an in-memory preference instead of breaking theme init.
 function storageGet(key) {
-  try { return window.localStorage.getItem(key); } catch (e) { return null; }
+  try { return window.localStorage.getItem(key); } catch { return null; }
 }
+
 function storageSet(key, value) {
-  try { window.localStorage.setItem(key, value); } catch (e) { /* storage unavailable */ }
+  try { window.localStorage.setItem(key, value); } catch { /* storage unavailable */ }
 }
 
 function initTheme() {
@@ -125,9 +132,11 @@ function initTheme() {
     } else {
       html.classList.remove('dark');
     }
+
     storageSet('theme', theme);
     var sun = themeToggle.querySelector('.icon-sun');
     var moon = themeToggle.querySelector('.icon-moon');
+
     if (theme === 'dark') {
       sun.style.display = 'block';
       moon.style.display = 'none';
@@ -138,6 +147,7 @@ function initTheme() {
   }
 
   var savedTheme = storageGet('theme');
+
   if (savedTheme) {
     setTheme(savedTheme);
   } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
@@ -174,6 +184,7 @@ function initSearch(data, opts) {
     (data.casks || []).forEach(function(c) {
       items.push({ name: c.name, desc: c.desc, version: c.version, type: 'Cask', href: basePath + 'casks/' + c.name + '/' });
     });
+
     return items;
   }
 
@@ -212,9 +223,7 @@ function initSearch(data, opts) {
     searchInput.setAttribute('aria-expanded', 'false');
     searchInput.setAttribute('aria-activedescendant', '');
     document.body.style.overflow = '';
-    if (lastFocused && typeof lastFocused.focus === 'function') {
-      lastFocused.focus();
-    }
+    lastFocused?.focus?.();
   }
 
   function renderSearchResults(query) {
@@ -223,10 +232,12 @@ function initSearch(data, opts) {
       activeIndex = -1;
       searchInput.setAttribute('aria-activedescendant', '');
       announce('');
+
       return;
     }
 
     var q = query.toLowerCase();
+
     var matches = searchIndex.filter(function(item) {
       return item.name.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q);
     });
@@ -236,6 +247,7 @@ function initSearch(data, opts) {
       activeIndex = -1;
       searchInput.setAttribute('aria-activedescendant', '');
       announce('No packages found.');
+
       return;
     }
 
@@ -258,9 +270,12 @@ function initSearch(data, opts) {
 
   function navigateResults(direction) {
     var items = searchResults.querySelectorAll('.search-result');
+
     if (items.length === 0) return;
     activeIndex += direction;
+
     if (activeIndex < 0) activeIndex = items.length - 1;
+
     if (activeIndex >= items.length) activeIndex = 0;
     syncActive();
     items[activeIndex].scrollIntoView({ block: 'nearest' });
@@ -268,6 +283,7 @@ function initSearch(data, opts) {
 
   function selectResult() {
     var items = searchResults.querySelectorAll('.search-result');
+
     if (activeIndex >= 0 && activeIndex < items.length) items[activeIndex].click();
   }
 
@@ -281,15 +297,20 @@ function initSearch(data, opts) {
   document.addEventListener('keydown', function(e) {
     if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
       e.preventDefault();
-      searchOverlay.classList.contains('hidden') ? openSearch() : closeSearch();
+
+      if (searchOverlay.classList.contains('hidden')) openSearch();
+      else closeSearch();
     }
+
     if (e.key === 'Escape' && !searchOverlay.classList.contains('hidden')) closeSearch();
   });
 
   searchInput.addEventListener('input', function() { activeIndex = -1; renderSearchResults(searchInput.value); });
   searchInput.addEventListener('keydown', function(e) {
     if (e.key === 'ArrowDown') { e.preventDefault(); navigateResults(1); }
+
     if (e.key === 'ArrowUp') { e.preventDefault(); navigateResults(-1); }
+
     if (e.key === 'Enter') { e.preventDefault(); selectResult(); }
   });
 
@@ -297,9 +318,11 @@ function initSearch(data, opts) {
   searchOverlay.addEventListener('keydown', function(e) {
     if (e.key !== 'Tab') return;
     var f = focusables();
+
     if (f.length === 0) return;
     var first = f[0];
     var last = f[f.length - 1];
+
     if (e.shiftKey && document.activeElement === first) {
       e.preventDefault();
       last.focus();
@@ -332,18 +355,22 @@ function initSectionTracking() {
       var on = link.dataset.section === sectionId;
       link.classList[on ? 'add' : 'remove'].apply(link.classList, MOBILE_ACTIVE);
       link.classList[on ? 'remove' : 'add'].apply(link.classList, MOBILE_INACTIVE);
+
       if (on) link.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
     });
   }
 
   function setupObserver() {
     var sections = document.querySelectorAll('[id$="-section"]:not(.hidden)');
+
     var observer = new IntersectionObserver(function(entries) {
       entries.forEach(function(entry) {
         if (entry.isIntersecting) setActiveSection(entry.target.id);
       });
     }, { rootMargin: '-80px 0px -35% 0px', threshold: 0 });
+
     sections.forEach(function(section) { observer.observe(section); });
+
     return observer;
   }
 
@@ -353,13 +380,17 @@ function initSectionTracking() {
 
 // --- Bootstrap (module script runs after the DOM is parsed) ---
 var dataEl = document.getElementById('package-data');
+
 var data = dataEl ? JSON.parse(dataEl.textContent) : { formulae: [], casks: [] };
 
 // Exposed for the inline onclick="copyText(...)" on the large copy buttons.
 window.copyText = copyText;
 
 initTheme();
+
 // BASE_URL has no trailing slash; add one so hrefs join as /base/formulae/name/.
 initSearch(data, { basePath: import.meta.env.BASE_URL.replace(/\/$/, "") + "/" });
+
 initCopyButtons();
+
 if (document.getElementById('sidebar-mobile')) initSectionTracking();

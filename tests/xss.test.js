@@ -1,16 +1,19 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { load } from "cheerio";
+import { JSDOM } from "jsdom";
 import { buildFixtureTap } from "./helpers.js";
 
 // A formula whose metadata is packed with hostile values: a <script> breakout,
 // ampersands/quotes, a dangerous URL scheme, and a U+2028 line separator.
 const BREAKOUT = "</script><script>alert(1)</script>";
+
 const SEP = "\u2028";
+
 // Tab-obfuscated scheme: browsers strip ASCII tab/LF/CR before resolving the
 // scheme, so this must be blocked exactly like a plain `javascript:` URL.
 const OBFUSCATED_JS_URL = "java\tscript:alert(document.domain)";
+
 const hostileFormula = `class Eviltool < Formula
   desc "Break ${BREAKOUT} & 'quote' out"
   homepage "${OBFUSCATED_JS_URL}"
@@ -67,7 +70,7 @@ describe("Hostile metadata is safely escaped in generated HTML", () => {
   });
 
   it("blocks a control-char-obfuscated javascript: homepage URL (collapses to #)", () => {
-    const href = load(html)("#detail-homepage").attr("href");
+    const href = new JSDOM(html).window.document.querySelector("#detail-homepage").getAttribute("href");
     // The payload must not survive in the href. It may still appear as inert,
     // escaped link *text* — that is display, not a navigable target.
     expect(href).toBe("#");

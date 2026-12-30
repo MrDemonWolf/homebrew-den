@@ -16,5 +16,6 @@ export default function setup({ provide }) {
   delete env.BASE_URL;
   execSync("npx astro build", { cwd: root, stdio: "inherit", timeout: 120_000, env });
   provide("siteDir", dir);
+
   return () => rmSync(dir, { recursive: true, force: true });
 }
