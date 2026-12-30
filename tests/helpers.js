@@ -11,11 +11,12 @@ import {
 } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { load } from "cheerio";
+import { JSDOM } from "jsdom";
 import { expect, inject } from "vitest";
 import { loadCatalog, parseField } from "../src/lib/catalog.mjs";
 
 export const ROOT = path.resolve(import.meta.dirname, "..");
+
 export const BASE = "/homebrew-den";
 
 // The single offline build produced by tests/global-setup.js.
@@ -23,9 +24,9 @@ export function siteDir() {
   return inject("siteDir");
 }
 
-/** Read an HTML file from the built site and return a cheerio instance. */
+/** Read an HTML file from the built site and return its document. */
 export function loadHTML(relativePath) {
-  return load(readFileSync(path.join(siteDir(), relativePath), "utf-8"));
+  return new JSDOM(readFileSync(path.join(siteDir(), relativePath), "utf-8")).window.document;
 }
 
 /** Read a raw file from the built site. */
@@ -41,7 +42,9 @@ export function expectFileExists(...segments) {
 /** Bundled CSS/JS filenames Astro emitted under _astro/. */
 export function bundledAssets(ext) {
   const dir = path.join(siteDir(), "_astro");
+
   if (!existsSync(dir)) return [];
+
   return readdirSync(dir).filter((f) => f.endsWith(ext));
 }
 
@@ -53,7 +56,9 @@ export function extractPackageData(html) {
   const m = html.match(
     /<script type="application\/json" id="package-data"[^>]*>([\s\S]*?)<\/script>/,
   );
+
   expect(m, "package-data script not found").not.toBeNull();
+
   return JSON.parse(m[1]);
 }
 
@@ -67,6 +72,7 @@ export const extractRbField = parseField;
 export function extractFormulaField(content, regex) {
   const match = content.match(regex);
   expect(match).not.toBeNull();
+
   return match[1];
 }
 
@@ -93,16 +99,20 @@ export function buildFixtureTap({ formulae = {}, casks = {} } = {}) {
   symlinkSync(path.join(ROOT, "node_modules"), path.join(tap, "node_modules"), "dir");
   mkdirSync(path.join(tap, "Formula"), { recursive: true });
   mkdirSync(path.join(tap, "Casks"), { recursive: true });
+
   for (const [file, body] of Object.entries(formulae)) {
     writeFileSync(path.join(tap, "Formula", file), body);
   }
+
   for (const [file, body] of Object.entries(casks)) {
     writeFileSync(path.join(tap, "Casks", file), body);
   }
+
   const out = path.join(tap, "_site");
   // Drop vitest's injected BASE_URL so Astro's configured base is used.
   const env = { ...process.env, OFFLINE: "1", SITE_OUT_DIR: out };
   delete env.BASE_URL;
   execSync("npx astro build", { cwd: tap, encoding: "utf-8", timeout: 120_000, env });
+
   return out;
 }

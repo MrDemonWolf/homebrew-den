@@ -13,6 +13,7 @@ const {
   caveats,
   stability,
   versions,
+  requirements,
   installCommand,
   parent,
   parentAnchor,
@@ -20,8 +21,11 @@ const {
 } = Astro.props;
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+
 const caveatsHidden = caveats ? "" : "hidden";
+
 const versionsHidden = versions.length ? "" : "hidden";
+
 const homepageHref = safeUrl(homepage);
 ---
 <!-- Breadcrumb -->
@@ -84,6 +88,7 @@ const homepageHref = safeUrl(homepage);
       <!-- Install Command -->
       <div class="bg-[var(--card-bg)] border border-[var(--card-border)] rounded-md p-6 mb-5 transition-all duration-200 ease-in-out scroll-mt-24" id="install-section">
         <h2 class="text-[0.8rem] font-semibold mb-4 uppercase tracking-widest text-[var(--text-muted)]">Install</h2>
+        {requirements && <p class="mb-3 text-sm" id="install-requirements">Requires {requirements}.</p>}
         <div class="inline-flex items-center gap-3 bg-[var(--code-bg)] border border-[var(--code-border)] rounded-md px-5 py-3.5 font-mono text-[0.95rem] text-[var(--text)] w-full shadow-none">
           <code id="install-command">{installCommand}</code>
           <button type="button" class="copy-btn flex items-center justify-center w-8 h-8 border-none rounded-sm bg-accent text-white cursor-pointer transition-all duration-200 ease-in-out hover:bg-accent-hover hover:scale-105 shrink-0 ml-auto" onclick="copyText('install-command', this)" aria-label="Copy install command">

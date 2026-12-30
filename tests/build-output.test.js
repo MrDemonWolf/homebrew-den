@@ -10,6 +10,7 @@ import {
 } from "./helpers.js";
 
 const formulae = listFormulae();
+
 const casks = listCasks();
 
 describe("File structure", () => {

@@ -1,7 +1,4 @@
-// Single stability classifier (was duplicated in build-site.sh + the dead
-// shared.js copy). Rules, in precedence: GitHub prerelease flag → "pre-release";
-// 0.x semver → "alpha"; a -alpha/-beta/-rc/-dev/-canary/-nightly/-preview suffix
-// → its mapped label. Default "stable".
+// A named version suffix takes precedence over the GitHub flag and 0.x default.
 export function detectStability(version, options = {}) {
   let stability = "stable";
 
@@ -9,7 +6,7 @@ export function detectStability(version, options = {}) {
     stability = "pre-release";
   }
 
-  if (/^0\./.test(version) && stability === "stable") {
+  if (String(version).startsWith("0.") && stability === "stable") {
     stability = "alpha";
   }
 

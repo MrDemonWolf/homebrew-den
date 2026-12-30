@@ -2,6 +2,7 @@
 // Server-rendered catalog table (ports package_row/empty_row). `packages` carry
 // a precomputed `stability`. hrefPrefix/installPrefix differ per formula vs cask.
 import StabilityBadge from "./StabilityBadge.astro";
+
 const { packages, hrefPrefix, installPrefix, emptyText } = Astro.props;
 ---
 <div class="table-wrap bg-[var(--card-bg)] border border-[var(--card-border)] rounded-md overflow-hidden shadow-[var(--shadow)] transition-all duration-200 ease-in-out max-sm:rounded-none max-sm:border-x-0">

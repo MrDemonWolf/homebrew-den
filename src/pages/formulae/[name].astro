@@ -7,18 +7,22 @@ import { detectStability } from "../../lib/stability.mjs";
 
 export async function getStaticPaths() {
   const cat = loadCatalog(process.cwd());
+
   return cat.formulae.map((pkg) => ({ params: { name: pkg.name }, props: { pkg } }));
 }
 
 const { pkg } = Astro.props;
+
 const { isPrerelease, versions } = await resolveReleases(pkg.repo, pkg.version);
+
 const stability = detectStability(pkg.version, { isGitHubPrerelease: isPrerelease });
 ---
-<Base title={`${pkg.name} - Homebrew Den`} description={`Install ${pkg.name} from the Homebrew Den tap.`}>
+<Base title={`${pkg.name} - Homebrew Den`} description={`Install ${pkg.name} on macOS with Homebrew. See the install command and release history.`}>
   <DetailPage
     name={pkg.name}
     version={pkg.version}
     desc={pkg.desc}
+    requirements={pkg.requirements}
     homepage={pkg.homepage}
     caveats={pkg.caveats}
     stability={stability}
