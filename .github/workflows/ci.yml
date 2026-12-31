@@ -73,6 +73,9 @@ jobs:
           mkdir -p "$(dirname "$TAP_DIR")"
           ln -s "$GITHUB_WORKSPACE/homebrew-den" "$TAP_DIR"
 
+      - name: Trust the Homebrew tap
+        run: brew trust mrdemonwolf/den
+
       - name: brew style (formulae + casks only)
         run: |
           shopt -s nullglob
